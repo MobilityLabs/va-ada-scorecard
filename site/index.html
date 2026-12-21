@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore automated homepage accessibility and AI-search crawlability checks for Virginia local governments and public school divisions.">
+  <title>Virginia ADA Title II &amp; AI Readiness Scorecard</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <p>A public-interest project by <a href="https://mobility-labs.com/" target="_blank" rel="noopener noreferrer">Mobility Labs<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      <nav aria-label="On this page">
+        <a href="#results">Results</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#corrections">Corrections</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap" tabindex="-1">
+    <div class="hero">
+      <div>
+        <h1>Virginia ADA Title II <span>&amp; AI Readiness Scorecard</span></h1>
+        <p class="intro">How accessible and discoverable are the homepages of Virginia’s cities, counties, and public school divisions?</p>
+      </div>
+      <div class="deadline-card">
+        <h2>DOJ web accessibility deadlines</h2>
+        <dl>
+          <div><dt>April 26, 2027</dt><dd>50,000 or more residents, excluding special districts</dd></div>
+          <div><dt>April 26, 2028</dt><dd>Fewer than 50,000 residents and all special districts</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <aside class="notice" aria-label="Methodology overview">
+      <p><strong>Automated homepage checks.</strong> Scores flag potential barriers and cover only part of WCAG 2.1 Level AA. <a href="#methodology">See what we measure</a>.</p>
+    </aside>
+    <p class="sample-notice" id="sample-notice" hidden><strong>Sample data.</strong> These fictional examples show how the scorecard works. Results for the 50 Virginia public entities will appear after the live audit.</p>
+    <p id="load-status" role="status"></p>
+    <noscript><p>Enable JavaScript to explore the scorecard and download results.</p></noscript>
+
+    <div id="dashboard" hidden>
+      <section aria-labelledby="overview-heading" class="section">
+        <div class="section-heading">
+          <h2 id="overview-heading">At a glance</h2>
+          <p id="snapshot"></p>
+        </div>
+        <dl class="metrics">
+          <div><dt>Total audited</dt><dd id="metric-total"></dd></div>
+          <div><dt>Average automated ADA score</dt><dd id="metric-average"></dd></div>
+          <div><dt>April 2027 deadline</dt><dd id="metric-deadline"></dd></div>
+          <div><dt>Accessibility overlays detected</dt><dd id="metric-overlay"></dd></div>
+          <div><dt>Median PDF links per homepage</dt><dd id="metric-pdf"></dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="issues-heading" class="section issues-section">
+        <div>
+          <h2 id="issues-heading">Most common issues</h2>
+          <p>Number of reachable homepages with each finding across the dataset.</p>
+        </div>
+        <div id="issue-breakdown"></div>
+      </section>
+
+      <section id="results" class="section" aria-labelledby="results-heading">
+        <div class="section-heading">
+          <h2 id="results-heading">Explore the results</h2>
+          <div class="exports" aria-label="Download filtered results" role="group">
+            <button type="button" id="download-csv">Download CSV</button>
+            <button type="button" id="download-json">Download JSON</button>
+          </div>
+        </div>
+        <div class="filters">
+          <fieldset>
+            <legend>Entity type</legend>
+            <div class="pills" id="type-filter">
+              <label><input type="radio" name="entity-type" value="" checked><span>All</span></label>
+              <label><input type="radio" name="entity-type" value="city"><span>Cities</span></label>
+              <label><input type="radio" name="entity-type" value="county"><span>Counties</span></label>
+              <label><input type="radio" name="entity-type" value="school_division"><span>School Divisions</span></label>
+            </div>
+          </fieldset>
+          <div class="filter-fields">
+            <label>Search by name or domain<input id="search" type="search"></label>
+            <label>Region<select id="region-filter">
+              <option value="">All regions</option>
+              <option>Northern VA</option>
+              <option>Central VA</option>
+              <option>Hampton Roads</option>
+              <option>Piedmont &amp; Valley</option>
+              <option>Southwest VA</option>
+            </select></label>
+            <label>Deadline<select id="deadline-filter">
+              <option value="">All deadlines</option>
+              <option value="2027-04-26">Apr 2027</option>
+              <option value="2028-04-26">Apr 2028</option>
+            </select></label>
+            <label>Grade<select id="grade-filter">
+              <option value="">All grades</option>
+              <option value="AB">A–B</option>
+              <option value="C">C</option>
+              <option value="DF">D–F</option>
+            </select></label>
+          </div>
+          <label class="checkbox"><input id="overlay-filter" type="checkbox"> Overlays detected only</label>
+        </div>
+        <p class="results-status" id="results-status" role="status"></p>
+        <p class="table-hint">Scroll the table sideways to see all columns.</p>
+        <div class="table-scroll" role="region" aria-label="Scorecard results table" tabindex="0">
+          <table>
+            <caption class="visually-hidden">Homepage audit results. Select an entity name for details.</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button type="button" data-sort="name">Name <span aria-hidden="true">↑</span></button></th>
+                <th scope="col"><button type="button" data-sort="entityType">Type <span aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button type="button" data-sort="adaDeadline">Deadline <span aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button type="button" data-sort="adaScore">ADA score <span aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button type="button" data-sort="adaGrade">Grade <span aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button type="button" data-sort="aiScore">AI score <span aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button type="button" data-sort="pdfLinksCount">PDFs <span aria-hidden="true">↕</span></button></th>
+                <th scope="col"><button type="button" data-sort="overlayVendor">Overlay <span aria-hidden="true">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="result-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section id="methodology" class="section methodology" aria-labelledby="methodology-heading">
+      <h2 id="methodology-heading">Methodology</h2>
+      <div class="method-columns">
+        <div>
+          <h3>What the homepage scan checks</h3>
+          <p>Static HTML checks look for a page language, skip links, a main landmark, image alt attributes, form labels, accessible names on links and buttons, and mobile zoom restrictions. We also count PDF links and flag accessibility overlay widgets. PDF volume and overlay presence provide context for manual review.</p>
+          <p>AI readiness measures signals that help search and AI systems crawl and interpret a site, including crawler access, sitemaps, and structured data. Scores are reported out of 10. The averages exclude homepages the scanner could not score.</p>
+        </div>
+        <div>
+          <h3>Where manual testing is needed</h3>
+          <p>Automated checks can address parts of roughly 30–40% of WCAG criteria. This is an estimate of what automation can examine. The scorecard’s homepage checks alone cannot determine ADA Title II compliance.</p>
+          <p>Keyboard traps, screen-reader workflows, rendered color contrast, video captions, and PDF tagging require separate testing. A site with a high score may still have barriers.</p>
+        </div>
+      </div>
+      <h3>How we assign deadline tiers</h3>
+      <p>The DOJ’s April 20, 2026 interim final rule extended the deadlines to April 26, 2027 for state and local governments with 50,000 or more residents, excluding special districts, and April 26, 2028 for smaller entities and all special district governments. The rule uses WCAG 2.1 Level AA. For the Virginia school divisions in this roster, we use the 2020 Census population of the city or county each division belongs to. <a href="https://www.ada.gov/resources/web-rule-first-steps/" target="_blank" rel="noopener noreferrer">Read the DOJ’s deadline guidance<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+    </section>
+    <section id="corrections" class="section corrections" aria-labelledby="corrections-heading">
+      <h2 id="corrections-heading">Corrections and re-scans</h2>
+      <p>Run a Virginia public site and fixed an issue? Let us know and we'll re-scan. Include the site URL and what changed.</p>
+      <a href="https://mobility-labs.com/contact?sector=government" target="_blank" rel="noopener noreferrer">Request a correction or re-scan<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>A public-interest project by Mobility Labs</p>
+      <ul>
+        <li><a href="https://mobility-labs.com/services/ada-title-ii" target="_blank" rel="noopener noreferrer">ADA Title II services<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="https://mobility-labs.com/tools/ada-readiness" target="_blank" rel="noopener noreferrer">ADA readiness estimator<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <dialog id="entity-dialog" aria-labelledby="entity-heading">
+    <div class="dialog-header">
+      <h2 id="entity-heading" tabindex="-1"></h2>
+      <button type="button" id="close-dialog">Close</button>
+    </div>
+    <div id="entity-detail"></div>
+  </dialog>
+</body>
+</html>

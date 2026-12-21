@@ -1,0 +1,452 @@
+[
+  {
+    "id": "richmond-va",
+    "name": "City of Richmond",
+    "entityType": "city",
+    "region": "Central VA",
+    "population": 226610,
+    "adaDeadline": "2027-04-26",
+    "domain": "rva.gov"
+  },
+  {
+    "id": "virginia-beach-va",
+    "name": "City of Virginia Beach",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 459470,
+    "adaDeadline": "2027-04-26",
+    "domain": "virginiabeach.gov"
+  },
+  {
+    "id": "norfolk-va",
+    "name": "City of Norfolk",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 238005,
+    "adaDeadline": "2027-04-26",
+    "domain": "norfolk.gov"
+  },
+  {
+    "id": "chesapeake-va",
+    "name": "City of Chesapeake",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 249422,
+    "adaDeadline": "2027-04-26",
+    "domain": "cityofchesapeake.net"
+  },
+  {
+    "id": "newport-news-va",
+    "name": "City of Newport News",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 186247,
+    "adaDeadline": "2027-04-26",
+    "domain": "nnva.gov"
+  },
+  {
+    "id": "alexandria-va",
+    "name": "City of Alexandria",
+    "entityType": "city",
+    "region": "Northern VA",
+    "population": 159467,
+    "adaDeadline": "2027-04-26",
+    "domain": "alexandriava.gov"
+  },
+  {
+    "id": "hampton-va",
+    "name": "City of Hampton",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 137148,
+    "adaDeadline": "2027-04-26",
+    "domain": "hampton.gov"
+  },
+  {
+    "id": "roanoke-va",
+    "name": "City of Roanoke",
+    "entityType": "city",
+    "region": "Southwest VA",
+    "population": 100011,
+    "adaDeadline": "2027-04-26",
+    "domain": "roanokeva.gov"
+  },
+  {
+    "id": "portsmouth-va",
+    "name": "City of Portsmouth",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 97915,
+    "adaDeadline": "2027-04-26",
+    "domain": "portsmouthva.gov"
+  },
+  {
+    "id": "suffolk-va",
+    "name": "City of Suffolk",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 94324,
+    "adaDeadline": "2027-04-26",
+    "domain": "suffolkva.us"
+  },
+  {
+    "id": "lynchburg-va",
+    "name": "City of Lynchburg",
+    "entityType": "city",
+    "region": "Central VA",
+    "population": 79009,
+    "adaDeadline": "2027-04-26",
+    "domain": "lynchburgva.gov"
+  },
+  {
+    "id": "harrisonburg-va",
+    "name": "City of Harrisonburg",
+    "entityType": "city",
+    "region": "Piedmont & Valley",
+    "population": 51814,
+    "adaDeadline": "2027-04-26",
+    "domain": "harrisonburgva.gov"
+  },
+  {
+    "id": "charlottesville-va",
+    "name": "City of Charlottesville",
+    "entityType": "city",
+    "region": "Central VA",
+    "population": 46553,
+    "adaDeadline": "2028-04-26",
+    "domain": "charlottesville.gov"
+  },
+  {
+    "id": "danville-va",
+    "name": "City of Danville",
+    "entityType": "city",
+    "region": "Piedmont & Valley",
+    "population": 42590,
+    "adaDeadline": "2028-04-26",
+    "domain": "danvilleva.gov"
+  },
+  {
+    "id": "manassas-va",
+    "name": "City of Manassas",
+    "entityType": "city",
+    "region": "Northern VA",
+    "population": 42772,
+    "adaDeadline": "2028-04-26",
+    "domain": "manassasva.gov"
+  },
+  {
+    "id": "fredericksburg-va",
+    "name": "City of Fredericksburg",
+    "entityType": "city",
+    "region": "Northern VA",
+    "population": 27982,
+    "adaDeadline": "2028-04-26",
+    "domain": "fredericksburgva.gov"
+  },
+  {
+    "id": "williamsburg-va",
+    "name": "City of Williamsburg",
+    "entityType": "city",
+    "region": "Hampton Roads",
+    "population": 15425,
+    "adaDeadline": "2028-04-26",
+    "domain": "williamsburgva.gov"
+  },
+  {
+    "id": "petersburg-va",
+    "name": "City of Petersburg",
+    "entityType": "city",
+    "region": "Central VA",
+    "population": 33458,
+    "adaDeadline": "2028-04-26",
+    "domain": "petersburgva.gov"
+  },
+  {
+    "id": "fairfax-county-va",
+    "name": "Fairfax County",
+    "entityType": "county",
+    "region": "Northern VA",
+    "population": 1150309,
+    "adaDeadline": "2027-04-26",
+    "domain": "fairfaxcounty.gov"
+  },
+  {
+    "id": "prince-william-county-va",
+    "name": "Prince William County",
+    "entityType": "county",
+    "region": "Northern VA",
+    "population": 482204,
+    "adaDeadline": "2027-04-26",
+    "domain": "pwcva.gov"
+  },
+  {
+    "id": "loudoun-county-va",
+    "name": "Loudoun County",
+    "entityType": "county",
+    "region": "Northern VA",
+    "population": 420959,
+    "adaDeadline": "2027-04-26",
+    "domain": "loudoun.gov"
+  },
+  {
+    "id": "chesterfield-county-va",
+    "name": "Chesterfield County",
+    "entityType": "county",
+    "region": "Central VA",
+    "population": 364548,
+    "adaDeadline": "2027-04-26",
+    "domain": "chesterfield.gov"
+  },
+  {
+    "id": "henrico-county-va",
+    "name": "Henrico County",
+    "entityType": "county",
+    "region": "Central VA",
+    "population": 334389,
+    "adaDeadline": "2027-04-26",
+    "domain": "henrico.gov"
+  },
+  {
+    "id": "arlington-county-va",
+    "name": "Arlington County",
+    "entityType": "county",
+    "region": "Northern VA",
+    "population": 238643,
+    "adaDeadline": "2027-04-26",
+    "domain": "arlingtonva.us"
+  },
+  {
+    "id": "stafford-county-va",
+    "name": "Stafford County",
+    "entityType": "county",
+    "region": "Northern VA",
+    "population": 156927,
+    "adaDeadline": "2027-04-26",
+    "domain": "staffordcountyva.gov"
+  },
+  {
+    "id": "spotsylvania-county-va",
+    "name": "Spotsylvania County",
+    "entityType": "county",
+    "region": "Northern VA",
+    "population": 140032,
+    "adaDeadline": "2027-04-26",
+    "domain": "spotsylvania.va.us"
+  },
+  {
+    "id": "hanover-county-va",
+    "name": "Hanover County",
+    "entityType": "county",
+    "region": "Central VA",
+    "population": 109979,
+    "adaDeadline": "2027-04-26",
+    "domain": "hanovercounty.gov"
+  },
+  {
+    "id": "albemarle-county-va",
+    "name": "Albemarle County",
+    "entityType": "county",
+    "region": "Central VA",
+    "population": 112395,
+    "adaDeadline": "2027-04-26",
+    "domain": "albemarle.org"
+  },
+  {
+    "id": "montgomery-county-va",
+    "name": "Montgomery County",
+    "entityType": "county",
+    "region": "Southwest VA",
+    "population": 99721,
+    "adaDeadline": "2027-04-26",
+    "domain": "montgomerycountyva.gov"
+  },
+  {
+    "id": "james-city-county-va",
+    "name": "James City County",
+    "entityType": "county",
+    "region": "Hampton Roads",
+    "population": 78254,
+    "adaDeadline": "2027-04-26",
+    "domain": "jamescitycountyva.gov"
+  },
+  {
+    "id": "york-county-va",
+    "name": "York County",
+    "entityType": "county",
+    "region": "Hampton Roads",
+    "population": 70045,
+    "adaDeadline": "2027-04-26",
+    "domain": "yorkcounty.gov"
+  },
+  {
+    "id": "roanoke-county-va",
+    "name": "Roanoke County",
+    "entityType": "county",
+    "region": "Southwest VA",
+    "population": 96929,
+    "adaDeadline": "2027-04-26",
+    "domain": "roanokecountyva.gov"
+  },
+  {
+    "id": "frederick-county-va",
+    "name": "Frederick County",
+    "entityType": "county",
+    "region": "Piedmont & Valley",
+    "population": 91419,
+    "adaDeadline": "2027-04-26",
+    "domain": "fcva.us"
+  },
+  {
+    "id": "augusta-county-va",
+    "name": "Augusta County",
+    "entityType": "county",
+    "region": "Piedmont & Valley",
+    "population": 77487,
+    "adaDeadline": "2027-04-26",
+    "domain": "co.augusta.va.us"
+  },
+  {
+    "id": "bedford-county-va",
+    "name": "Bedford County",
+    "entityType": "county",
+    "region": "Central VA",
+    "population": 79462,
+    "adaDeadline": "2027-04-26",
+    "domain": "bedfordcountyva.gov"
+  },
+  {
+    "id": "fcps-va",
+    "name": "Fairfax County Public Schools",
+    "entityType": "school_division",
+    "region": "Northern VA",
+    "population": 1150309,
+    "adaDeadline": "2027-04-26",
+    "domain": "fcps.edu"
+  },
+  {
+    "id": "pwcs-va",
+    "name": "Prince William County Public Schools",
+    "entityType": "school_division",
+    "region": "Northern VA",
+    "population": 482204,
+    "adaDeadline": "2027-04-26",
+    "domain": "pwcs.edu"
+  },
+  {
+    "id": "lcps-va",
+    "name": "Loudoun County Public Schools",
+    "entityType": "school_division",
+    "region": "Northern VA",
+    "population": 420959,
+    "adaDeadline": "2027-04-26",
+    "domain": "lcps.org"
+  },
+  {
+    "id": "vbcps-va",
+    "name": "Virginia Beach City Public Schools",
+    "entityType": "school_division",
+    "region": "Hampton Roads",
+    "population": 459470,
+    "adaDeadline": "2027-04-26",
+    "domain": "vbschools.com"
+  },
+  {
+    "id": "ccps-va",
+    "name": "Chesterfield County Public Schools",
+    "entityType": "school_division",
+    "region": "Central VA",
+    "population": 364548,
+    "adaDeadline": "2027-04-26",
+    "domain": "oneccps.org"
+  },
+  {
+    "id": "hcps-va",
+    "name": "Henrico County Public Schools",
+    "entityType": "school_division",
+    "region": "Central VA",
+    "population": 334389,
+    "adaDeadline": "2027-04-26",
+    "domain": "henricoschools.us"
+  },
+  {
+    "id": "rps-va",
+    "name": "Richmond Public Schools",
+    "entityType": "school_division",
+    "region": "Central VA",
+    "population": 226610,
+    "adaDeadline": "2027-04-26",
+    "domain": "rvaschools.net"
+  },
+  {
+    "id": "aps-va",
+    "name": "Arlington Public Schools",
+    "entityType": "school_division",
+    "region": "Northern VA",
+    "population": 238643,
+    "adaDeadline": "2027-04-26",
+    "domain": "apsva.us"
+  },
+  {
+    "id": "acps-va",
+    "name": "Alexandria City Public Schools",
+    "entityType": "school_division",
+    "region": "Northern VA",
+    "population": 159467,
+    "adaDeadline": "2027-04-26",
+    "domain": "acps.k12.va.us"
+  },
+  {
+    "id": "nps-va",
+    "name": "Norfolk Public Schools",
+    "entityType": "school_division",
+    "region": "Hampton Roads",
+    "population": 238005,
+    "adaDeadline": "2027-04-26",
+    "domain": "npsk12.com"
+  },
+  {
+    "id": "cps-va",
+    "name": "Chesapeake Public Schools",
+    "entityType": "school_division",
+    "region": "Hampton Roads",
+    "population": 249422,
+    "adaDeadline": "2027-04-26",
+    "domain": "cpschools.com"
+  },
+  {
+    "id": "nnps-va",
+    "name": "Newport News Public Schools",
+    "entityType": "school_division",
+    "region": "Hampton Roads",
+    "population": 186247,
+    "adaDeadline": "2027-04-26",
+    "domain": "nnschools.org"
+  },
+  {
+    "id": "rcps-va",
+    "name": "Roanoke City Public Schools",
+    "entityType": "school_division",
+    "region": "Southwest VA",
+    "population": 100011,
+    "adaDeadline": "2027-04-26",
+    "domain": "rcps.info"
+  },
+  {
+    "id": "acps-albemarle-va",
+    "name": "Albemarle County Public Schools",
+    "entityType": "school_division",
+    "region": "Central VA",
+    "population": 112395,
+    "adaDeadline": "2027-04-26",
+    "domain": "k12albemarle.org"
+  },
+  {
+    "id": "ccs-va",
+    "name": "Charlottesville City Schools",
+    "entityType": "school_division",
+    "region": "Central VA",
+    "population": 46553,
+    "adaDeadline": "2028-04-26",
+    "domain": "charlottesvilleschools.org"
+  }
+]
