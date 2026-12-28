@@ -155,6 +155,10 @@ function serializeFilterState(state) {
   return query ? `?${query}` : "";
 }
 
+function buildShareUrl(origin, pathname, state, hash) {
+  return `${origin || ""}${pathname || ""}${serializeFilterState(state)}${hash || ""}`;
+}
+
 function isDefaultState(state) {
   return serializeFilterState(state) === "";
 }
@@ -275,7 +279,7 @@ function renderUnscoredBreakdown(entities, openDetail) {
     const items = groups[key].sort((a, b) => collator.compare(a.name, b.name));
     if (!items.length) continue;
     const meta = unscoredMeta[key];
-    const card = element("article", undefined, `unscored-card unscored-${key}`);
+    const card = element("article", undefined, "unscored-card");
     const header = element("div", undefined, "unscored-card-header");
     header.append(
       element("h3", meta.title),
@@ -505,7 +509,6 @@ function enableResults(data) {
     overlay.checked = state.overlay;
     const radio = type.querySelector(`input[value="${state.type}"]`) || type.querySelector('input[value=""]');
     if (radio) radio.checked = true;
-    syncSortHeaders(sortButtons, state);
   }
 
   function readStateFromControls() {
@@ -534,12 +537,12 @@ function enableResults(data) {
     }
   }
 
-  function updateResults({ syncControls = false } = {}) {
+  function updateResults({ syncControls = false, syncHistory = true } = {}) {
     if (syncControls) applyStateToControls();
     visible = filterEntities(entities, state);
     renderRows(visible, openDetail);
     syncSortHeaders(sortButtons, state);
-    syncUrl();
+    if (syncHistory) syncUrl();
     status.textContent = visible.length
       ? `Showing ${visible.length} of ${entities.length} entities.`
       : "No entities match these filters.";
@@ -599,7 +602,12 @@ function enableResults(data) {
     });
   }
   copyLinkButton.addEventListener("click", async () => {
-    const shareUrl = window.location.href;
+    const shareUrl = buildShareUrl(
+      window.location.origin,
+      window.location.pathname,
+      state,
+      window.location.hash,
+    );
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       try {
         await navigator.clipboard.writeText(shareUrl);
@@ -610,6 +618,11 @@ function enableResults(data) {
       }
     }
     exportStatus.textContent = `Copy this link from your address bar: ${shareUrl}`;
+  });
+  window.addEventListener("popstate", () => {
+    state = parseFilterState(window.location.search);
+    exportStatus.textContent = "";
+    updateResults({ syncControls: true, syncHistory: false });
   });
   csv.addEventListener("click", () => {
     download(`${filename}.csv`, "text/csv;charset=utf-8", buildCsv(visible, isSampleData));
@@ -646,14 +659,12 @@ if (typeof module !== "undefined" && module.exports) {
     classifyUnscored,
     csvCell,
     buildCsv,
-    csvFields,
+    buildShareUrl,
     defaultFilterState,
     parseFilterState,
     serializeFilterState,
     isDefaultState,
     filterEntities,
-    compareEntities,
-    sortableValue,
     safeHref,
     summarize,
   };

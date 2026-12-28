@@ -91,6 +91,29 @@ describe("URL filter state", () => {
     assert.equal(parsed.q, "richmond");
     assert.equal(parsed.overlay, true);
   });
+
+  it("parses single-letter and range grades validly", () => {
+    for (const grade of ["A", "B", "C", "D", "F", "AB", "DF", "N/A"]) {
+      const parsed = app.parseFilterState(`?grade=${encodeURIComponent(grade)}`);
+      assert.equal(parsed.grade, grade);
+    }
+  });
+
+  it("builds share URLs from serialized state rather than raw location.href", () => {
+    assert.equal(
+      app.buildShareUrl("https://example.org", "/va-ada-scorecard/", app.defaultFilterState, "#results"),
+      "https://example.org/va-ada-scorecard/#results",
+    );
+    assert.equal(
+      app.buildShareUrl(
+        "https://example.org",
+        "/va-ada-scorecard/",
+        { ...app.defaultFilterState, type: "city", grade: "N/A", sort: "adaScore", dir: "desc" },
+        "#results",
+      ),
+      "https://example.org/va-ada-scorecard/?type=city&grade=N%2FA&sort=adaScore&dir=desc#results",
+    );
+  });
 });
 
 describe("filterEntities and compareEntities", () => {
@@ -130,16 +153,60 @@ describe("filterEntities and compareEntities", () => {
     assert.equal(nova.length, 14);
   });
 
-  it("keeps unscored entities last when sorting by score ascending or descending", () => {
-    for (const dir of ["asc", "desc"]) {
-      const sorted = app.filterEntities(snapshot.entities, {
-        ...app.defaultFilterState,
-        sort: "adaScore",
-        dir,
-      });
-      const tail = sorted.slice(-9);
-      assert.ok(tail.every((e) => !e.reachable), `expected N/A rows last for dir=${dir}`);
+  it("filters single-letter and range grades accurately", () => {
+    const expectedCounts = { A: 31, B: 7, C: 1, D: 2, F: 0, AB: 38, DF: 2 };
+    for (const [grade, expected] of Object.entries(expectedCounts)) {
+      const rows = app.filterEntities(snapshot.entities, { ...app.defaultFilterState, grade });
+      assert.equal(rows.length, expected, `expected ${expected} rows for grade=${grade}`);
     }
+  });
+
+  it("filters by search query across entity names and domains", () => {
+    const byName = app.filterEntities(snapshot.entities, { ...app.defaultFilterState, q: "roanoke" });
+    assert.deepEqual(
+      byName.map((e) => e.name),
+      ["City of Roanoke", "Roanoke City Public Schools", "Roanoke County"],
+    );
+
+    const byDomain = app.filterEntities(snapshot.entities, { ...app.defaultFilterState, q: "rva.gov" });
+    assert.deepEqual(byDomain.map((e) => e.name), ["City of Richmond"]);
+  });
+
+  it("reverses scored row ordering between asc and desc while keeping unscored last", () => {
+    const asc = app.filterEntities(snapshot.entities, {
+      ...app.defaultFilterState,
+      sort: "adaScore",
+      dir: "asc",
+    });
+    const desc = app.filterEntities(snapshot.entities, {
+      ...app.defaultFilterState,
+      sort: "adaScore",
+      dir: "desc",
+    });
+    for (const sorted of [asc, desc]) {
+      assert.ok(sorted.slice(-9).every((e) => !e.reachable));
+      assert.ok(sorted.slice(0, 41).every((e) => e.reachable));
+    }
+    assert.equal(asc[0].name, "City of Richmond");
+    assert.equal(asc[0].adaScore, 61);
+    assert.equal(desc[0].adaScore, 100);
+    assert.ok(asc[0].adaScore < desc[0].adaScore);
+    assert.equal(asc[40].adaScore, 100);
+    assert.equal(desc[40].adaScore, 61);
+
+    const nameAsc = app.filterEntities(snapshot.entities, {
+      ...app.defaultFilterState,
+      sort: "name",
+      dir: "asc",
+    });
+    const nameDesc = app.filterEntities(snapshot.entities, {
+      ...app.defaultFilterState,
+      sort: "name",
+      dir: "desc",
+    });
+    assert.equal(nameAsc[0].name, nameDesc[nameDesc.length - 1].name);
+    assert.equal(nameAsc[nameAsc.length - 1].name, nameDesc[0].name);
+    assert.notEqual(nameAsc[0].name, nameDesc[0].name);
   });
 });
 
