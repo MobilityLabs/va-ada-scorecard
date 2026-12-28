@@ -120,15 +120,47 @@ class StartTags(HTMLParser):
     def __init__(self):
         super().__init__()
         self.tags = []
+        self.headings = []
+        self.json_ld_blocks = []
+        self._in_json_ld = False
+        self._json_ld_buf = []
+        self._in_faq = False
+        self._faq_text = []
 
     def handle_starttag(self, tag, attrs):
-        self.tags.append((tag, dict(attrs)))
+        attr_map = dict(attrs)
+        self.tags.append((tag, attr_map))
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            self.headings.append(int(tag[1]))
+        if tag == "script" and attr_map.get("type") == "application/ld+json":
+            self._in_json_ld = True
+            self._json_ld_buf = []
+        if tag == "section" and attr_map.get("id") == "faq":
+            self._in_faq = True
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_json_ld:
+            self._in_json_ld = False
+            self.json_ld_blocks.append("".join(self._json_ld_buf))
+        if tag == "section" and self._in_faq:
+            self._in_faq = False
+
+    def handle_data(self, data):
+        if self._in_json_ld:
+            self._json_ld_buf.append(data)
+        if self._in_faq:
+            self._faq_text.append(data)
+
+    @property
+    def faq_text(self):
+        return " ".join("".join(self._faq_text).split()).replace("\u2019", "'")
 
 
 class SiteTests(unittest.TestCase):
     def setUp(self):
         self.html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
         self.script = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+        self.snapshot = read_json("site/data/scorecard.json")
         self.parser = StartTags()
         self.parser.feed(self.html)
 
@@ -139,14 +171,28 @@ class SiteTests(unittest.TestCase):
         self.assertIn(("main", {"id": "main-content", "class": "wrap", "tabindex": "-1"}), tags)
         self.assertIn(("a", {"class": "skip-link", "href": "#main-content"}), tags)
         self.assertEqual(sum("data-sort" in attrs for _, attrs in tags), 8)
+        self.assertEqual(sum(tag == "th" and attrs.get("scope") == "col" for tag, attrs in tags), 8)
         self.assertIn("aria-sort", self.script)
+        for live_id in ("load-status", "results-status", "export-status"):
+            attrs = next(attrs for tag, attrs in tags if attrs.get("id") == live_id)
+            self.assertEqual(attrs.get("aria-live"), "polite", live_id)
+            self.assertEqual(attrs.get("role"), "status", live_id)
+        self.assertTrue(any(tag == "section" and attrs.get("id") == "unscored" for tag, attrs in tags))
+        self.assertTrue(any(tag == "button" and attrs.get("id") == "filter-unscored" for tag, attrs in tags))
+        self.assertTrue(any(tag == "option" and attrs.get("value") == "N/A" for tag, attrs in tags))
+        self.assertEqual(self.parser.headings[0], 1)
+        for prev, curr in zip(self.parser.headings, self.parser.headings[1:]):
+            self.assertLessEqual(curr, prev + 1, f"Skipped heading level h{prev} -> h{curr}")
 
     def test_dom_safety_and_content_security_policy(self):
         self.assertNotRegex(self.script, r"\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b")
         for tag, attrs in self.parser.tags:
             self.assertFalse(any(re.fullmatch(r"on\w+", attr) for attr in attrs))
             if tag == "script":
-                self.assertTrue(attrs.get("src", "").startswith("./"))
+                if attrs.get("type") == "application/ld+json":
+                    self.assertNotIn("src", attrs)
+                else:
+                    self.assertTrue(attrs.get("src", "").startswith("./"))
             if tag == "a" and not attrs["href"].startswith("#"):
                 self.assertIn(urlsplit(attrs["href"]).scheme, ("http", "https"))
                 self.assertEqual(attrs["target"], "_blank")
@@ -158,5 +204,60 @@ class SiteTests(unittest.TestCase):
             "base-uri 'none'", "form-action 'none'", "object-src 'none'",
         })
 
+    def test_seo_geo_metadata_and_json_ld(self):
+        tags = self.parser.tags
+        canonical = [attrs.get("href") for tag, attrs in tags if tag == "link" and attrs.get("rel") == "canonical"]
+        self.assertEqual(len(canonical), 1)
+        self.assertEqual(urlsplit(canonical[0]).scheme, "https")
+
+        meta_names = {attrs.get("name"): attrs.get("content") for tag, attrs in tags if tag == "meta" and "name" in attrs}
+        meta_props = {attrs.get("property"): attrs.get("content") for tag, attrs in tags if tag == "meta" and "property" in attrs}
+        for key in ("description", "twitter:card", "twitter:title", "twitter:description"):
+            self.assertTrue(meta_names.get(key), key)
+        for key in ("og:type", "og:site_name", "og:title", "og:description", "og:url"):
+            self.assertTrue(meta_props.get(key), key)
+
+        self.assertEqual(len(self.parser.json_ld_blocks), 1)
+        ld = json.loads(self.parser.json_ld_blocks[0])
+        self.assertEqual(ld["@context"], "https://schema.org")
+        by_type = {item["@type"]: item for item in ld["@graph"]}
+        self.assertEqual(set(by_type), {"WebPage", "Dataset", "FAQPage"})
+
+        summary = self.snapshot["summary"]
+        entities = self.snapshot["entities"]
+        http_403 = sum(not e["reachable"] and e["status"] == 403 for e in entities)
+        no_html = sum(not e["reachable"] and e["status"] == 200 for e in entities)
+        deadline_2027 = sum(e["adaDeadline"] == "2027-04-26" for e in entities)
+        deadline_2028 = sum(e["adaDeadline"] == "2028-04-26" for e in entities)
+
+        dataset = by_type["Dataset"]
+        self.assertEqual(dataset["dateModified"], self.snapshot["generatedAt"])
+        self.assertEqual(dataset["version"], self.snapshot["methodologyVersion"])
+        for token in (
+            f"{summary['totalEntities']} Virginia public-sector entities",
+            f"{summary['reachable']} entities were scored",
+            f"average ADA score {summary['avgAdaScore']}",
+            f"average AI score {summary['avgAiScore']}",
+            f"{summary['overlayDetectedCount']} accessibility overlays detected",
+            f"{summary['gradeCounts']['N/A']} were unscored",
+            f"{http_403} HTTP 403 crawler blocks",
+            f"{no_html} HTTP 200 responses without scorable static HTML",
+            f"{deadline_2027} entities face the April 26, 2027",
+            f"{deadline_2028} face the April 26, 2028",
+        ):
+            self.assertIn(token, dataset["description"])
+
+        faq_text = self.parser.faq_text
+        questions = by_type["FAQPage"]["mainEntity"]
+        self.assertGreaterEqual(len(questions), 3)
+        for item in questions:
+            self.assertEqual(item["@type"], "Question")
+            self.assertIn(item["name"], faq_text)
+            answer = item["acceptedAnswer"]["text"].replace("\u2019", "'")
+            self.assertIn(answer, faq_text)
+
     def test_javascript_syntax(self):
         subprocess.run(["node", "--check", "site/app.js"], cwd=ROOT, check=True)
+
+    def test_javascript_helpers(self):
+        subprocess.run(["node", "--test", "tests/app.test.js"], cwd=ROOT, check=True)

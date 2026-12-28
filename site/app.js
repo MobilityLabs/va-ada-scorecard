@@ -3,6 +3,47 @@
 const typeLabels = { city: "City", county: "County", school_division: "School division" };
 const grades = ["A", "B", "C", "D", "F", "N/A"];
 const readinessUrl = "https://mobility-labs.com/tools/ada-readiness";
+const VALID_TYPES = new Set(Object.keys(typeLabels));
+const VALID_REGIONS = new Set([
+  "Northern VA",
+  "Central VA",
+  "Hampton Roads",
+  "Piedmont & Valley",
+  "Southwest VA",
+]);
+const VALID_DEADLINES = new Set(["2027-04-26", "2028-04-26"]);
+const VALID_GRADES = new Set(["AB", "A", "B", "C", "DF", "D", "F", "N/A"]);
+const VALID_SORTS = new Set([
+  "name", "entityType", "adaDeadline", "adaScore", "adaGrade", "aiScore", "pdfLinksCount", "overlayVendor",
+]);
+const defaultFilterState = Object.freeze({
+  q: "",
+  type: "",
+  region: "",
+  deadline: "",
+  grade: "",
+  overlay: false,
+  sort: "name",
+  dir: "asc",
+});
+const unscoredMeta = {
+  http_403: {
+    title: "Blocked automated crawler (HTTP 403)",
+    shortLabel: "HTTP 403 — crawler or WAF block",
+    explanation: "The server rejected the automated request with HTTP 403 (typically a web application firewall or bot filter). Strict blocks also prevent AI answer engines and automated accessibility monitors from reading public pages.",
+  },
+  no_static_html: {
+    title: "No scorable static HTML (HTTP 200)",
+    shortLabel: "HTTP 200 — JS-only shell or bot challenge",
+    explanation: "The server responded HTTP 200, but returned no scorable static HTML — usually a client-rendered JavaScript shell or an interstitial bot challenge. Crawlers that do not execute JavaScript or solve challenges cannot index content or audit accessibility barriers.",
+  },
+  other: {
+    title: "Other fetch or parsing error",
+    shortLabel: "Unreachable or non-HTML response",
+    explanation: "The homepage could not be parsed due to a network error, redirect, or unsupported HTTP response. These entities are excluded from score averages until a re-scan succeeds.",
+  },
+};
+
 const byId = (id) => document.getElementById(id);
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -51,6 +92,16 @@ function mean(entities, key) {
   return values.length ? Math.round(10 * values.reduce((sum, value) => sum + value, 0) / values.length) / 10 : 0;
 }
 
+function classifyUnscored(entity) {
+  if (!entity || entity.reachable) return null;
+  const errorText = typeof entity.error === "string" ? entity.error : "";
+  if (entity.status === 403 || /\bHTTP\s*403\b/i.test(errorText)) return "http_403";
+  if (entity.status === 200 && /no scorable static html|javascript|bot challenge|not html/i.test(errorText)) {
+    return "no_static_html";
+  }
+  return "other";
+}
+
 function summarize(entities) {
   const reachable = entities.filter((entity) => entity.reachable);
   const gradeCounts = Object.fromEntries(grades.map((grade) => [grade, 0]));
@@ -65,12 +116,100 @@ function summarize(entities) {
   };
 }
 
+function parseFilterState(search) {
+  const params = search instanceof URLSearchParams ? search : new URLSearchParams(search || "");
+  const q = (params.get("q") || "").trim();
+  const type = params.get("type") || "";
+  const region = params.get("region") || "";
+  const deadline = params.get("deadline") || "";
+  const grade = params.get("grade") || "";
+  const overlayRaw = (params.get("overlay") || "").toLowerCase();
+  const sort = params.get("sort") || "";
+  const dir = (params.get("dir") || "").toLowerCase();
+  return {
+    q,
+    type: VALID_TYPES.has(type) ? type : "",
+    region: VALID_REGIONS.has(region) ? region : "",
+    deadline: VALID_DEADLINES.has(deadline) ? deadline : "",
+    grade: VALID_GRADES.has(grade) ? grade : "",
+    overlay: overlayRaw === "1" || overlayRaw === "true",
+    sort: VALID_SORTS.has(sort) ? sort : defaultFilterState.sort,
+    dir: dir === "desc" ? "desc" : defaultFilterState.dir,
+  };
+}
+
+function serializeFilterState(state) {
+  const params = new URLSearchParams();
+  const q = typeof state.q === "string" ? state.q.trim() : "";
+  if (q) params.set("q", q);
+  if (VALID_TYPES.has(state.type)) params.set("type", state.type);
+  if (VALID_REGIONS.has(state.region)) params.set("region", state.region);
+  if (VALID_DEADLINES.has(state.deadline)) params.set("deadline", state.deadline);
+  if (VALID_GRADES.has(state.grade)) params.set("grade", state.grade);
+  if (state.overlay) params.set("overlay", "1");
+  const sort = VALID_SORTS.has(state.sort) ? state.sort : defaultFilterState.sort;
+  const dir = state.dir === "desc" ? "desc" : defaultFilterState.dir;
+  if (sort !== defaultFilterState.sort) params.set("sort", sort);
+  if (dir !== defaultFilterState.dir) params.set("dir", dir);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+function buildShareUrl(origin, pathname, state, hash) {
+  return `${origin || ""}${pathname || ""}${serializeFilterState(state)}${hash || ""}`;
+}
+
+function isDefaultState(state) {
+  return serializeFilterState(state) === "";
+}
+
+const sortableValue = (entity, key) => {
+  if (key === "entityType") return typeLabels[entity.entityType];
+  if (key === "adaGrade") return entity.adaGrade === "N/A" ? null : entity.adaGrade;
+  if (key === "overlayVendor") return entity.reachable ? entity.overlayVendor || "None detected" : null;
+  if (["adaScore", "aiScore", "pdfLinksCount"].includes(key) && !entity.reachable) return null;
+  return entity[key];
+};
+
+function compareEntities(a, b, { key, direction }) {
+  const left = sortableValue(a, key);
+  const right = sortableValue(b, key);
+  if (left == null && right != null) return 1;
+  if (right == null && left != null) return -1;
+  const difference = typeof left === "number" && typeof right === "number"
+    ? left - right : collator.compare(left ?? "", right ?? "");
+  return difference * direction || collator.compare(a.name, b.name);
+}
+
+function filterEntities(entities, state) {
+  const query = (state.q || "").trim().toLowerCase();
+  const filtered = entities.filter((entity) => {
+    const matchesQuery = !query ||
+      entity.name.toLowerCase().includes(query) ||
+      entity.domain.toLowerCase().includes(query);
+    const matchesGrade = !state.grade ||
+      (state.grade === "N/A"
+        ? entity.adaGrade === "N/A"
+        : entity.adaGrade !== "N/A" && state.grade.includes(entity.adaGrade));
+    return matchesQuery &&
+      (!state.type || entity.entityType === state.type) &&
+      (!state.region || entity.region === state.region) &&
+      (!state.deadline || entity.adaDeadline === state.deadline) &&
+      matchesGrade &&
+      (!state.overlay || Boolean(entity.overlayVendor));
+  });
+  const key = VALID_SORTS.has(state.sort) ? state.sort : defaultFilterState.sort;
+  const direction = state.dir === "desc" ? -1 : 1;
+  return filtered.sort((a, b) => compareEntities(a, b, { key, direction }));
+}
+
 function renderOverview(data) {
   const { entities, summary } = data;
   const counts = entities.filter((entity) => entity.reachable)
     .map((entity) => entity.pdfLinksCount).filter(Number.isFinite).sort((a, b) => a - b);
   const middle = Math.floor(counts.length / 2);
   const median = counts.length ? (counts[Math.floor((counts.length - 1) / 2)] + counts[middle]) / 2 : null;
+  const unscoredCount = summary.totalEntities - summary.reachable;
   byId("metric-total").textContent = formatNumber(summary.totalEntities);
   byId("metric-average").textContent = summary.reachable && Number.isFinite(summary.avgAdaScore)
     ? `${formatNumber(summary.avgAdaScore)} / 100` : "N/A";
@@ -78,7 +217,7 @@ function renderOverview(data) {
   byId("metric-overlay").textContent = formatNumber(summary.overlayDetectedCount);
   byId("metric-pdf").textContent = formatNumber(median);
   const date = data.isSampleData ? "Sample preview" : `Snapshot ${formatDate(data.generatedAt)}`;
-  byId("snapshot").textContent = `${date} · ${summary.reachable} of ${summary.totalEntities} reachable`;
+  byId("snapshot").textContent = `${date} · ${summary.reachable} scored · ${unscoredCount} unscored`;
 }
 
 function renderIssueBreakdown(entities) {
@@ -114,6 +253,55 @@ function renderIssueBreakdown(entities) {
   byId("issue-breakdown").replaceChildren(list);
 }
 
+function renderUnscoredBreakdown(entities, openDetail) {
+  const groups = { http_403: [], no_static_html: [], other: [] };
+  for (const entity of entities) {
+    const category = classifyUnscored(entity);
+    if (category) groups[category].push(entity);
+  }
+  const totalUnscored = groups.http_403.length + groups.no_static_html.length + groups.other.length;
+  const summary = byId("unscored-summary");
+  const container = byId("unscored-breakdown");
+  const filterButton = byId("filter-unscored");
+
+  if (!totalUnscored) {
+    summary.textContent = "All homepages in this snapshot were reachable and scored.";
+    container.replaceChildren();
+    filterButton.hidden = true;
+    return;
+  }
+
+  summary.textContent = `${totalUnscored} of ${entities.length} homepages returned N/A and are excluded from score averages. Blocking automated crawlers or serving empty JavaScript shells reduces both AI-search visibility and automated accessibility auditing.`;
+  filterButton.hidden = false;
+
+  const cards = [];
+  for (const key of ["http_403", "no_static_html", "other"]) {
+    const items = groups[key].sort((a, b) => collator.compare(a.name, b.name));
+    if (!items.length) continue;
+    const meta = unscoredMeta[key];
+    const card = element("article", undefined, "unscored-card");
+    const header = element("div", undefined, "unscored-card-header");
+    header.append(
+      element("h3", meta.title),
+      element("span", `${items.length}`, "unscored-count"),
+    );
+    card.append(header, element("p", meta.explanation));
+    const list = element("ul", undefined, "unscored-entities");
+    for (const entity of items) {
+      const li = element("li");
+      const button = element("button", entity.name, "entity-name");
+      button.type = "button";
+      button.setAttribute("aria-haspopup", "dialog");
+      button.addEventListener("click", () => openDetail(entity, button));
+      li.append(button, element("span", ` (${typeLabels[entity.entityType]} · ${entity.region})`, "unscored-meta"));
+      list.append(li);
+    }
+    card.append(list);
+    cards.push(card);
+  }
+  container.replaceChildren(...cards);
+}
+
 function appendDetails(container, pairs) {
   const list = element("dl", undefined, "details");
   for (const [label, value] of pairs) {
@@ -128,6 +316,7 @@ function renderEntityDetail(entity, isSampleData) {
   const dialog = byId("entity-dialog");
   const heading = byId("entity-heading");
   const detail = byId("entity-detail");
+  const unscoredCategory = classifyUnscored(entity);
   heading.textContent = entity.name;
   detail.replaceChildren(element("p", `${typeLabels[entity.entityType]} · ${entity.region} · ${entity.domain}`));
   if (isSampleData) detail.append(element("p", "Sample data for a fictional entity.", "sample-notice"));
@@ -137,16 +326,25 @@ function renderEntityDetail(entity, isSampleData) {
     ["Homepage reachable", yesNo(entity.reachable)],
     ["HTTP status", entity.status || "N/A"],
   ];
-  if (entity.reachable) overview.push(
-    ["ADA score", Number.isFinite(entity.adaScore) ? `${entity.adaScore} / 100` : "N/A"],
-    ["ADA grade", entity.adaGrade],
-    ["AI score", Number.isFinite(entity.aiScore) ? `${entity.aiScore} / 10` : "N/A"],
-    ["CMS", entity.cms || "Unknown"],
-    ["HTTPS enforced", yesNo(entity.httpsEnforced)],
-    ["Accessibility overlay", entity.overlayVendor || "None detected"],
-  );
+  if (entity.reachable) {
+    overview.push(
+      ["ADA score", Number.isFinite(entity.adaScore) ? `${entity.adaScore} / 100` : "N/A"],
+      ["ADA grade", entity.adaGrade],
+      ["AI score", Number.isFinite(entity.aiScore) ? `${entity.aiScore} / 10` : "N/A"],
+      ["CMS", entity.cms || "Unknown"],
+      ["HTTPS enforced", yesNo(entity.httpsEnforced)],
+      ["Accessibility overlay", entity.overlayVendor || "None detected"],
+    );
+  } else if (unscoredCategory) {
+    overview.push(["Unscored classification", unscoredMeta[unscoredCategory].shortLabel]);
+  }
   appendDetails(detail, overview);
-  if (entity.error) detail.append(element("p", `Audit error: ${entity.error}`));
+  if (entity.error) {
+    const note = element("div", undefined, "unscored-note");
+    note.append(element("p", `Audit error: ${entity.error}`));
+    if (unscoredCategory) note.append(element("p", unscoredMeta[unscoredCategory].explanation));
+    detail.append(note);
+  }
   if (entity.reachable) {
     detail.append(element("h3", "Homepage checks"));
     appendDetails(detail, [
@@ -182,7 +380,7 @@ function renderEntityDetail(entity, isSampleData) {
       detail.append(element("p", "No issues flagged by these checks."));
     }
   } else {
-    detail.append(element("p", "Homepage checks are unavailable."));
+    detail.append(element("p", "Homepage checks are unavailable for this snapshot."));
   }
 
   const links = element("div", undefined, "dialog-links");
@@ -190,29 +388,12 @@ function renderEntityDetail(entity, isSampleData) {
     const link = externalLink("Visit audited website", entity.finalUrl);
     if (link) links.append(link);
   }
-  links.append(externalLink("Open the Mobility Labs ADA readiness estimator", readinessUrl));
+  const estimatorLink = externalLink("Open the Mobility Labs ADA readiness estimator", readinessUrl);
+  if (estimatorLink) links.append(estimatorLink);
   detail.append(links);
   dialog.showModal();
   heading.focus();
   dialog.scrollTop = 0;
-}
-
-const sortableValue = (entity, key) => {
-  if (key === "entityType") return typeLabels[entity.entityType];
-  if (key === "adaGrade") return entity.adaGrade === "N/A" ? null : entity.adaGrade;
-  if (key === "overlayVendor") return entity.reachable ? entity.overlayVendor || "None detected" : null;
-  if (["adaScore", "aiScore", "pdfLinksCount"].includes(key) && !entity.reachable) return null;
-  return entity[key];
-};
-
-function compareEntities(a, b, { key, direction }) {
-  const left = sortableValue(a, key);
-  const right = sortableValue(b, key);
-  if (left == null && right != null) return 1;
-  if (right == null && left != null) return -1;
-  const difference = typeof left === "number" && typeof right === "number"
-    ? left - right : collator.compare(left ?? "", right ?? "");
-  return difference * direction || collator.compare(a.name, b.name);
 }
 
 function renderRows(entities, openDetail) {
@@ -228,7 +409,8 @@ function renderRows(entities, openDetail) {
     name.append(button, element("span", entity.domain, "entity-domain"));
 
     const grade = element("td");
-    grade.append(element("span", entity.adaGrade, "grade"));
+    const gradeClass = entity.adaGrade === "N/A" ? "grade grade-na" : "grade";
+    grade.append(element("span", entity.adaGrade, gradeClass));
     const adaScore = sortableValue(entity, "adaScore");
     const aiScore = sortableValue(entity, "aiScore");
     row.append(name,
@@ -246,7 +428,7 @@ function renderRows(entities, openDetail) {
 
 const csvFields = [
   "id", "name", "entityType", "region", "population", "adaDeadline", "domain", "finalUrl",
-  "reachable", "status", "cms", "adaScore", "adaGrade", "aiScore", "overlayVendor",
+  "reachable", "status", "unscoredCategory", "cms", "adaScore", "adaGrade", "aiScore", "overlayVendor",
   "hasAccessibilityStatement", "hasSkipLink", "hasLang", "hasMainLandmark", "viewportZoomBlocked",
   "h1Count", "headingSkips", "imagesTotal", "imagesMissingAlt", "unlabeledInputs", "emptyLinks",
   "emptyButtons", "iframesMissingTitle", "pdfLinksCount", "httpsEnforced", "issues", "error",
@@ -254,8 +436,17 @@ const csvFields = [
 
 function csvCell(value) {
   let text = value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
-  if (typeof value === "string" && /^[\s\uFEFF]*[=+\-@\t\r\n]/u.test(text)) text = `'${text}`;
+  if (typeof value !== "number" && /^[\s\uFEFF]*[=+\-@\t\r\n]/u.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
+}
+
+function buildCsv(entities, isSampleData) {
+  const header = ["isSampleData", ...csvFields];
+  const rows = entities.map((entity) => [
+    Boolean(isSampleData),
+    ...csvFields.map((key) => key === "unscoredCategory" ? (classifyUnscored(entity) || "") : entity[key]),
+  ]);
+  return [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 
 function download(filename, contentType, content) {
@@ -269,6 +460,20 @@ function download(filename, contentType, content) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function syncSortHeaders(sortButtons, state) {
+  for (const button of sortButtons) {
+    const th = button.closest("th");
+    const indicator = button.querySelector("span");
+    if (button.dataset.sort === state.sort) {
+      th.setAttribute("aria-sort", state.dir === "asc" ? "ascending" : "descending");
+      indicator.textContent = state.dir === "asc" ? "↑" : "↓";
+    } else {
+      th.removeAttribute("aria-sort");
+      indicator.textContent = "↕";
+    }
+  }
+}
+
 function enableResults(data) {
   const { entities, isSampleData } = data;
   const search = byId("search");
@@ -278,11 +483,16 @@ function enableResults(data) {
   const overlay = byId("overlay-filter");
   const type = byId("type-filter");
   const status = byId("results-status");
+  const exportStatus = byId("export-status");
+  const resetButton = byId("reset-filters");
+  const unscoredButton = byId("filter-unscored");
+  const copyLinkButton = byId("copy-link");
   const dialog = byId("entity-dialog");
   const csv = byId("download-csv");
   const json = byId("download-json");
+  const sortButtons = [...document.querySelectorAll("[data-sort]")];
   const filename = isSampleData ? "virginia-scorecard-sample" : "virginia-scorecard";
-  const sort = { key: "name", direction: 1 };
+  let state = parseFilterState(window.location.search);
   let visible = [];
   let opener;
 
@@ -291,55 +501,140 @@ function enableResults(data) {
     renderEntityDetail(entity, isSampleData);
   }
 
-  function updateResults() {
-    const query = search.value.trim().toLowerCase();
-    const entityType = type.querySelector(":checked").value;
-    visible = entities.filter((entity) =>
-      (!query || entity.name.toLowerCase().includes(query) || entity.domain.toLowerCase().includes(query)) &&
-      (!entityType || entity.entityType === entityType) &&
-      (!region.value || entity.region === region.value) &&
-      (!deadline.value || entity.adaDeadline === deadline.value) &&
-      (!grade.value || (entity.adaGrade !== "N/A" && grade.value.includes(entity.adaGrade))) &&
-      (!overlay.checked || Boolean(entity.overlayVendor)));
-    visible.sort((a, b) => compareEntities(a, b, sort));
+  function applyStateToControls() {
+    search.value = state.q;
+    region.value = state.region;
+    deadline.value = state.deadline;
+    grade.value = state.grade;
+    overlay.checked = state.overlay;
+    const radio = type.querySelector(`input[value="${state.type}"]`) || type.querySelector('input[value=""]');
+    if (radio) radio.checked = true;
+  }
+
+  function readStateFromControls() {
+    const checked = type.querySelector(":checked");
+    state = {
+      ...state,
+      q: search.value,
+      type: checked ? checked.value : "",
+      region: region.value,
+      deadline: deadline.value,
+      grade: grade.value,
+      overlay: overlay.checked,
+    };
+  }
+
+  function syncUrl() {
+    const nextQuery = serializeFilterState(state);
+    const nextUrl = `${window.location.pathname}${nextQuery}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      try {
+        window.history.replaceState(null, "", nextUrl);
+      } catch {
+        // Ignore history errors in restricted browser contexts.
+      }
+    }
+  }
+
+  function updateResults({ syncControls = false, syncHistory = true } = {}) {
+    if (syncControls) applyStateToControls();
+    visible = filterEntities(entities, state);
     renderRows(visible, openDetail);
+    syncSortHeaders(sortButtons, state);
+    if (syncHistory) syncUrl();
     status.textContent = visible.length
       ? `Showing ${visible.length} of ${entities.length} entities.`
       : "No entities match these filters.";
     csv.disabled = json.disabled = visible.length === 0;
+    resetButton.disabled = isDefaultState(state);
   }
 
-  search.addEventListener("input", updateResults);
-  for (const control of [region, deadline, grade, overlay, type]) {
-    control.addEventListener("change", updateResults);
+  function onControlChange() {
+    readStateFromControls();
+    exportStatus.textContent = "";
+    updateResults();
   }
+
+  renderUnscoredBreakdown(entities, openDetail);
+
+  search.addEventListener("input", onControlChange);
+  for (const control of [region, deadline, grade, overlay, type]) {
+    control.addEventListener("change", onControlChange);
+  }
+  resetButton.addEventListener("click", () => {
+    state = { ...defaultFilterState };
+    exportStatus.textContent = "";
+    updateResults({ syncControls: true });
+    search.focus();
+  });
+  unscoredButton.addEventListener("click", () => {
+    state = { ...defaultFilterState, grade: "N/A" };
+    exportStatus.textContent = "";
+    updateResults({ syncControls: true });
+    const resultsHeading = byId("results-heading");
+    resultsHeading.setAttribute("tabindex", "-1");
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultsHeading.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+    resultsHeading.focus({ preventScroll: true });
+  });
   byId("close-dialog").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog || event.detail === 0) return;
+    const rect = dialog.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    ) {
+      dialog.close();
+    }
+  });
   dialog.addEventListener("close", () => opener?.focus());
-  const sortButtons = [...document.querySelectorAll("[data-sort]")];
   for (const button of sortButtons) {
     button.addEventListener("click", () => {
       const key = button.dataset.sort;
-      sort.direction = sort.key === key ? -sort.direction : 1;
-      sort.key = key;
-      for (const other of sortButtons) {
-        other.closest("th").removeAttribute("aria-sort");
-        other.querySelector("span").textContent = "↕";
-      }
-      button.closest("th").setAttribute("aria-sort", sort.direction === 1 ? "ascending" : "descending");
-      button.querySelector("span").textContent = sort.direction === 1 ? "↑" : "↓";
+      const dir = state.sort === key && state.dir === "asc" ? "desc" : "asc";
+      state = { ...state, sort: key, dir };
+      exportStatus.textContent = "";
       updateResults();
     });
   }
+  copyLinkButton.addEventListener("click", async () => {
+    const shareUrl = buildShareUrl(
+      window.location.origin,
+      window.location.pathname,
+      state,
+      window.location.hash,
+    );
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        exportStatus.textContent = "Shareable link copied to clipboard.";
+        return;
+      } catch {
+        // Fall through to showing the URL directly.
+      }
+    }
+    exportStatus.textContent = `Copy this link from your address bar: ${shareUrl}`;
+  });
+  window.addEventListener("popstate", () => {
+    state = parseFilterState(window.location.search);
+    exportStatus.textContent = "";
+    updateResults({ syncControls: true, syncHistory: false });
+  });
   csv.addEventListener("click", () => {
-    const rows = visible.map((entity) => [Boolean(isSampleData), ...csvFields.map((key) => entity[key])]);
-    const content = [["isSampleData", ...csvFields], ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
-    download(`${filename}.csv`, "text/csv;charset=utf-8", content);
+    download(`${filename}.csv`, "text/csv;charset=utf-8", buildCsv(visible, isSampleData));
+    exportStatus.textContent = `Exported ${visible.length} rows to ${filename}.csv.`;
   });
   json.addEventListener("click", () => {
     const filtered = { ...data, summary: summarize(visible), entities: visible };
     download(`${filename}.json`, "application/json", JSON.stringify(filtered, null, 2));
+    exportStatus.textContent = `Exported ${visible.length} rows to ${filename}.json.`;
   });
-  updateResults();
+
+  updateResults({ syncControls: true });
 }
 
 async function loadScorecard() {
@@ -359,4 +654,22 @@ async function loadScorecard() {
   }
 }
 
-loadScorecard();
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    classifyUnscored,
+    csvCell,
+    buildCsv,
+    buildShareUrl,
+    defaultFilterState,
+    parseFilterState,
+    serializeFilterState,
+    isDefaultState,
+    filterEntities,
+    safeHref,
+    summarize,
+  };
+}
+
+if (typeof document !== "undefined") {
+  loadScorecard();
+}
