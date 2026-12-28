@@ -2,7 +2,9 @@
 
 A public-interest project by Mobility Labs.
 
-The scorecard compares automated homepage accessibility and AI-search crawlability signals for 18 Virginia cities, 17 counties, and 15 public school divisions. The initial dashboard uses clearly labeled fictional examples.
+The scorecard compares automated homepage accessibility and AI-search crawlability signals for 18 Virginia cities, 17 counties, and 15 public school divisions. The live December 22, 2026 snapshot in `site/data/scorecard.json` scores 41 homepages and documents 9 unscored (`N/A`) sites (6 HTTP 403 crawler blocks and 3 HTTP 200 responses without scorable static HTML).
+
+Filters and sort order sync to URL query parameters (for example `?type=city&grade=N%2FA`) so filtered subsets can be shared directly and exported as formula-safe RFC 4180 CSV or JSON.
 
 ## Preview and deploy
 

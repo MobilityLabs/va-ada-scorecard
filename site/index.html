@@ -4,8 +4,129 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore automated homepage accessibility and AI-search crawlability checks for Virginia local governments and public school divisions.">
   <title>Virginia ADA Title II &amp; AI Readiness Scorecard</title>
+  <meta name="description" content="December 2026 automated homepage accessibility and AI-search crawlability audit of 50 Virginia cities, counties, and public school divisions against DOJ ADA Title II April 2027 and April 2028 deadlines.">
+  <link rel="canonical" href="https://mobilitylabs.github.io/va-ada-scorecard/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mobility Labs">
+  <meta property="og:title" content="Virginia ADA Title II &amp; AI Readiness Scorecard">
+  <meta property="og:description" content="Automated homepage accessibility and AI-readiness snapshot across 50 Virginia public-sector websites: 41 scored, 9 unscored (6 HTTP 403 crawler blocks, 3 JS-only/bot-challenge shells), and April 2027 / April 2028 DOJ deadlines.">
+  <meta property="og:url" content="https://mobilitylabs.github.io/va-ada-scorecard/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Virginia ADA Title II &amp; AI Readiness Scorecard">
+  <meta name="twitter:description" content="December 2026 automated ADA Title II and AI-readiness snapshot for 50 Virginia cities, counties, and public school divisions.">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://mobilitylabs.github.io/va-ada-scorecard/#webpage",
+          "url": "https://mobilitylabs.github.io/va-ada-scorecard/",
+          "name": "Virginia ADA Title II & AI Readiness Scorecard",
+          "description": "December 2026 automated homepage accessibility and AI-search crawlability audit of 50 Virginia cities, counties, and public school divisions against DOJ ADA Title II April 2027 and April 2028 deadlines.",
+          "inLanguage": "en-US",
+          "dateModified": "2026-12-22T03:36:16Z",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Mobility Labs",
+            "url": "https://mobility-labs.com/"
+          },
+          "mainEntity": {
+            "@id": "https://mobilitylabs.github.io/va-ada-scorecard/#dataset"
+          }
+        },
+        {
+          "@type": "Dataset",
+          "@id": "https://mobilitylabs.github.io/va-ada-scorecard/#dataset",
+          "name": "Virginia Public-Sector ADA Title II & AI-Readiness Scorecard (December 2026)",
+          "description": "Automated static HTML homepage accessibility checks (0-100 scale) and AI-search crawlability signals (0-10 scale) for 50 Virginia public-sector entities: 18 cities, 17 counties, and 15 public school divisions. 41 entities were scored (average ADA score 92.7, average AI score 5.0, 13 accessibility overlays detected) and 9 were unscored (6 HTTP 403 crawler blocks, 3 HTTP 200 responses without scorable static HTML). 43 entities face the April 26, 2027 DOJ deadline and 7 face the April 26, 2028 deadline.",
+          "url": "https://mobilitylabs.github.io/va-ada-scorecard/",
+          "version": "1.0",
+          "dateModified": "2026-12-22T03:36:16Z",
+          "isAccessibleForFree": true,
+          "creator": {
+            "@type": "Organization",
+            "name": "Mobility Labs",
+            "url": "https://mobility-labs.com/"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Mobility Labs",
+            "url": "https://mobility-labs.com/"
+          },
+          "spatialCoverage": {
+            "@type": "Place",
+            "name": "Virginia, United States"
+          },
+          "keywords": [
+            "ADA Title II",
+            "WCAG 2.1 Level AA",
+            "Virginia local government",
+            "public school divisions",
+            "web accessibility",
+            "AI search readiness",
+            "crawler accessibility"
+          ],
+          "measurementTechnique": "Automated static HTML homepage audit measuring a subset (~30-40%) of WCAG 2.1 Level AA checks, accessibility overlay detection, PDF link counts, HTTPS enforcement, and AI-search crawlability signals. Unscored sites are excluded from score averages.",
+          "variableMeasured": [
+            "ADA automated homepage score (0-100)",
+            "AI-readiness score (0-10)",
+            "DOJ ADA Title II deadline tier (2027-04-26 or 2028-04-26)",
+            "Accessibility overlay vendor detection",
+            "PDF link count on homepage",
+            "Crawler reachability and HTTP status"
+          ],
+          "distribution": [
+            {
+              "@type": "DataDownload",
+              "name": "Virginia ADA Title II & AI-Readiness Scorecard JSON snapshot",
+              "encodingFormat": "application/json",
+              "contentUrl": "https://mobilitylabs.github.io/va-ada-scorecard/data/scorecard.json"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://mobilitylabs.github.io/va-ada-scorecard/#faqpage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What are the DOJ ADA Title II web accessibility deadlines for Virginia governments and school divisions?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Under the DOJ's April 20, 2026 interim final rule, state and local governments serving 50,000 or more residents (excluding special districts) must meet WCAG 2.1 Level AA by April 26, 2027 — covering 43 of the 50 audited Virginia entities. Governments serving fewer than 50,000 residents and all special districts must comply by April 26, 2028 — covering the remaining 7 entities. Each school division uses the 2020 Census population of its city or county."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why were 9 of the 50 Virginia public-sector sites unscored (N/A)?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In the December 22, 2026 snapshot, 41 of 50 homepages were scored and 9 returned N/A. Six sites returned HTTP 403 blocking automated crawlers (City of Roanoke, Arlington County, Albemarle County, Frederick County, Augusta County, and Bedford County), and three returned HTTP 200 without scorable static HTML due to a JavaScript-only shell or bot challenge (City of Chesapeake, City of Lynchburg, and City of Petersburg). Unscored sites are excluded from score averages."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does a high automated scorecard grade guarantee ADA Title II compliance?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Automated static HTML checks examine a subset — roughly 30 to 40 percent — of WCAG 2.1 Level AA criteria. Keyboard traps, screen-reader workflows, rendered color contrast, video captions, and PDF tagging require manual testing. A high automated score does not guarantee ADA Title II compliance."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How are the automated ADA and AI-readiness scores calculated?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Each reachable homepage receives an automated ADA score on a 0–100 scale based on static HTML accessibility signals (language, skip link, main landmark, alt attributes, form labels, accessible link and button names, and viewport zoom) and an AI-readiness score on a 0–10 scale measuring crawler access, sitemaps, and structured data. Across the 41 scored Virginia homepages in the December 22, 2026 snapshot, the average ADA score is 92.7 out of 100 and the average AI score is 5.0 out of 10."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
 </head>
@@ -15,8 +136,10 @@
     <div class="wrap masthead-inner">
       <p>A public-interest project by <a href="https://mobility-labs.com/" target="_blank" rel="noopener noreferrer">Mobility Labs<span class="visually-hidden"> (opens in a new tab)</span></a></p>
       <nav aria-label="On this page">
+        <a href="#unscored">Unscored</a>
         <a href="#results">Results</a>
         <a href="#methodology">Methodology</a>
+        <a href="#faq">FAQ</a>
         <a href="#corrections">Corrections</a>
       </nav>
     </div>
@@ -41,7 +164,7 @@
       <p><strong>Automated homepage checks.</strong> Scores flag potential barriers and cover only part of WCAG 2.1 Level AA. <a href="#methodology">See what we measure</a>.</p>
     </aside>
     <p class="sample-notice" id="sample-notice" hidden><strong>Sample data.</strong> These fictional examples show how the scorecard works. Results for the 50 Virginia public entities will appear after the live audit.</p>
-    <p id="load-status" role="status"></p>
+    <p id="load-status" role="status" aria-live="polite"></p>
     <noscript><p>Enable JavaScript to explore the scorecard and download results.</p></noscript>
 
     <div id="dashboard" hidden>
@@ -67,14 +190,25 @@
         <div id="issue-breakdown"></div>
       </section>
 
+      <section id="unscored" class="section" aria-labelledby="unscored-heading">
+        <div class="section-heading">
+          <h2 id="unscored-heading">Why some sites could not be scored</h2>
+          <button type="button" id="filter-unscored" class="action-btn" hidden>Show only unscored (N/A) in table</button>
+        </div>
+        <p class="section-intro" id="unscored-summary"></p>
+        <div id="unscored-breakdown" class="unscored-grid"></div>
+      </section>
+
       <section id="results" class="section" aria-labelledby="results-heading">
         <div class="section-heading">
           <h2 id="results-heading">Explore the results</h2>
-          <div class="exports" aria-label="Download filtered results" role="group">
-            <button type="button" id="download-csv">Download CSV</button>
-            <button type="button" id="download-json">Download JSON</button>
+          <div class="exports" aria-label="Export and share filtered results" role="group">
+            <button type="button" id="copy-link">Copy share link</button>
+            <button type="button" id="download-csv">Export filtered CSV</button>
+            <button type="button" id="download-json">Export filtered JSON</button>
           </div>
         </div>
+        <p class="export-status" id="export-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <div class="filters">
           <fieldset>
             <legend>Entity type</legend>
@@ -86,30 +220,38 @@
             </div>
           </fieldset>
           <div class="filter-fields">
-            <label>Search by name or domain<input id="search" type="search"></label>
-            <label>Region<select id="region-filter">
+            <label for="search">Search by name or domain<input id="search" type="search"></label>
+            <label for="region-filter">Region<select id="region-filter">
               <option value="">All regions</option>
-              <option>Northern VA</option>
-              <option>Central VA</option>
-              <option>Hampton Roads</option>
-              <option>Piedmont &amp; Valley</option>
-              <option>Southwest VA</option>
+              <option value="Northern VA">Northern VA</option>
+              <option value="Central VA">Central VA</option>
+              <option value="Hampton Roads">Hampton Roads</option>
+              <option value="Piedmont &amp; Valley">Piedmont &amp; Valley</option>
+              <option value="Southwest VA">Southwest VA</option>
             </select></label>
-            <label>Deadline<select id="deadline-filter">
+            <label for="deadline-filter">Deadline<select id="deadline-filter">
               <option value="">All deadlines</option>
               <option value="2027-04-26">Apr 2027</option>
               <option value="2028-04-26">Apr 2028</option>
             </select></label>
-            <label>Grade<select id="grade-filter">
+            <label for="grade-filter">Grade<select id="grade-filter">
               <option value="">All grades</option>
               <option value="AB">A–B</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
               <option value="C">C</option>
               <option value="DF">D–F</option>
+              <option value="D">D</option>
+              <option value="F">F</option>
+              <option value="N/A">Unscored (N/A)</option>
             </select></label>
           </div>
-          <label class="checkbox"><input id="overlay-filter" type="checkbox"> Overlays detected only</label>
+          <div class="filter-actions">
+            <label class="checkbox"><input id="overlay-filter" type="checkbox"> Overlays detected only</label>
+            <button type="button" id="reset-filters" class="action-btn">Reset filters</button>
+          </div>
         </div>
-        <p class="results-status" id="results-status" role="status"></p>
+        <p class="results-status" id="results-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <p class="table-hint">Scroll the table sideways to see all columns.</p>
         <div class="table-scroll" role="region" aria-label="Scorecard results table" tabindex="0">
           <table>
@@ -149,6 +291,29 @@
       <h3>How we assign deadline tiers</h3>
       <p>The DOJ’s April 20, 2026 interim final rule extended the deadlines to April 26, 2027 for state and local governments with 50,000 or more residents, excluding special districts, and April 26, 2028 for smaller entities and all special district governments. The rule uses WCAG 2.1 Level AA. For the Virginia school divisions in this roster, we use the 2020 Census population of the city or county each division belongs to. <a href="https://www.ada.gov/resources/web-rule-first-steps/" target="_blank" rel="noopener noreferrer">Read the DOJ’s deadline guidance<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
     </section>
+
+    <section id="faq" class="section faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently asked questions</h2>
+      <div class="faq-list">
+        <div>
+          <h3>What are the DOJ ADA Title II web accessibility deadlines for Virginia governments and school divisions?</h3>
+          <p>Under the DOJ’s April 20, 2026 interim final rule, state and local governments serving 50,000 or more residents (excluding special districts) must meet WCAG 2.1 Level AA by April 26, 2027 — covering 43 of the 50 audited Virginia entities. Governments serving fewer than 50,000 residents and all special districts must comply by April 26, 2028 — covering the remaining 7 entities. Each school division uses the 2020 Census population of its city or county.</p>
+        </div>
+        <div>
+          <h3>Why were 9 of the 50 Virginia public-sector sites unscored (N/A)?</h3>
+          <p>In the December 22, 2026 snapshot, 41 of 50 homepages were scored and 9 returned N/A. Six sites returned HTTP 403 blocking automated crawlers (City of Roanoke, Arlington County, Albemarle County, Frederick County, Augusta County, and Bedford County), and three returned HTTP 200 without scorable static HTML due to a JavaScript-only shell or bot challenge (City of Chesapeake, City of Lynchburg, and City of Petersburg). Unscored sites are excluded from score averages.</p>
+        </div>
+        <div>
+          <h3>Does a high automated scorecard grade guarantee ADA Title II compliance?</h3>
+          <p>No. Automated static HTML checks examine a subset — roughly 30 to 40 percent — of WCAG 2.1 Level AA criteria. Keyboard traps, screen-reader workflows, rendered color contrast, video captions, and PDF tagging require manual testing. A high automated score does not guarantee ADA Title II compliance.</p>
+        </div>
+        <div>
+          <h3>How are the automated ADA and AI-readiness scores calculated?</h3>
+          <p>Each reachable homepage receives an automated ADA score on a 0–100 scale based on static HTML accessibility signals (language, skip link, main landmark, alt attributes, form labels, accessible link and button names, and viewport zoom) and an AI-readiness score on a 0–10 scale measuring crawler access, sitemaps, and structured data. Across the 41 scored Virginia homepages in the December 22, 2026 snapshot, the average ADA score is 92.7 out of 100 and the average AI score is 5.0 out of 10.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="corrections" class="section corrections" aria-labelledby="corrections-heading">
       <h2 id="corrections-heading">Corrections and re-scans</h2>
       <p>Run a Virginia public site and fixed an issue? Let us know and we'll re-scan. Include the site URL and what changed.</p>
